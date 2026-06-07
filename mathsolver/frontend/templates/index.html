@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathSolver Pro — AI-Powered Mathematics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- Animated BG -->
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="bg-orb orb3"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">∑</span>
+    <span class="brand-text">MathSolver<span class="brand-pro">Pro</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#solver" class="nav-link active" onclick="showSection('solver')">Solver</a>
+    <a href="#history" class="nav-link" onclick="showSection('history')">History</a>
+    <a href="#formulas" class="nav-link" onclick="showSection('formulas')">Formulas</a>
+    <a href="#about" class="nav-link" onclick="showSection('about')">About</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">
+      <span id="theme-icon">☀️</span>
+    </button>
+    <a href="https://github.com/AbdullahTariq97" class="btn btn-ghost" target="_blank">GitHub</a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()">☰</button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="showSection('solver');toggleMenu()">Solver</a>
+  <a onclick="showSection('history');toggleMenu()">History</a>
+  <a onclick="showSection('formulas');toggleMenu()">Formulas</a>
+  <a onclick="showSection('about');toggleMenu()">About</a>
+</div>
+
+<!-- ===== SOLVER SECTION ===== -->
+<section id="solver" class="section active">
+  <div class="hero">
+    <div class="hero-badge">✦ AI-Powered</div>
+    <h1 class="hero-title">Solve Any Math<br><span class="gradient-text">Step by Step</span></h1>
+    <p class="hero-sub">From arithmetic to calculus — instant solutions with detailed explanations</p>
+  </div>
+
+  <div class="solver-card">
+    <!-- Input Area -->
+    <div class="input-section">
+      <div class="input-header">
+        <span class="input-label">Enter Problem</span>
+        <div class="detect-badge" id="detectBadge" style="display:none">
+          <span class="detect-dot"></span>
+          <span id="detectedType">Auto-detected</span>
+        </div>
+      </div>
+      <div class="input-wrapper">
+        <textarea id="problemInput" class="problem-input" 
+          placeholder="Type any math problem... e.g. 2x² + 5x - 3 = 0, sin(π/4), ∫x² dx, matrix [[1,2],[3,4]]"
+          rows="3" oninput="onInputChange()"></textarea>
+        <div class="input-tools">
+          <button class="icon-btn" title="Clear" onclick="clearInput()">✕</button>
+          <button class="icon-btn" title="Upload image" onclick="document.getElementById('imgUpload').click()">📷</button>
+          <input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+        </div>
+      </div>
+
+      <!-- Math Keyboard -->
+      <div class="math-keyboard">
+        <div class="kb-row">
+          <button class="kb-btn" onclick="insertSymbol('²')">x²</button>
+          <button class="kb-btn" onclick="insertSymbol('³')">x³</button>
+          <button class="kb-btn" onclick="insertSymbol('√(')">√</button>
+          <button class="kb-btn" onclick="insertSymbol('π')">π</button>
+          <button class="kb-btn" onclick="insertSymbol('∞')">∞</button>
+          <button class="kb-btn" onclick="insertSymbol('≠')">≠</button>
+          <button class="kb-btn" onclick="insertSymbol('≤')">≤</button>
+          <button class="kb-btn" onclick="insertSymbol('≥')">≥</button>
+          <button class="kb-btn" onclick="insertSymbol('sin(')">sin</button>
+          <button class="kb-btn" onclick="insertSymbol('cos(')">cos</button>
+          <button class="kb-btn" onclick="insertSymbol('tan(')">tan</button>
+          <button class="kb-btn" onclick="insertSymbol('log(')">log</button>
+          <button class="kb-btn" onclick="insertSymbol('∫')">∫</button>
+          <button class="kb-btn" onclick="insertSymbol('d/dx(')">d/dx</button>
+          <button class="kb-btn" onclick="insertSymbol('lim(x->0, ')">lim</button>
+          <button class="kb-btn" onclick="insertSymbol('[[1,0],[0,1]]')">[]</button>
+        </div>
+      </div>
+
+      <!-- Type Selector + Solve Button -->
+      <div class="solve-row">
+        <div class="select-wrapper">
+          <select id="mathType" class="type-select" onchange="onTypeChange()">
+            <option value="auto-detect">🔮 Auto-detect</option>
+            <optgroup label="── Algebra & Equations">
+              <option value="arithmetic">Arithmetic</option>
+              <option value="algebra">Algebra</option>
+              <option value="linear-equations">Linear Equations</option>
+              <option value="quadratic-equations">Quadratic Equations</option>
+              <option value="polynomial">Polynomial</option>
+              <option value="simultaneous-equations">Simultaneous Equations</option>
+            </optgroup>
+            <optgroup label="── Functions & Graphs">
+              <option value="functions">Functions</option>
+              <option value="graphing">Graphing</option>
+            </optgroup>
+            <optgroup label="── Trigonometry & Geometry">
+              <option value="trigonometry">Trigonometry</option>
+              <option value="geometry">Geometry</option>
+              <option value="mensuration">Mensuration</option>
+              <option value="coordinate-geometry">Coordinate Geometry</option>
+            </optgroup>
+            <optgroup label="── Calculus">
+              <option value="calculus-derivatives">Derivatives</option>
+              <option value="calculus-integrals">Integrals</option>
+              <option value="limits">Limits</option>
+            </optgroup>
+            <optgroup label="── Data & Logic">
+              <option value="statistics">Statistics</option>
+              <option value="probability">Probability</option>
+              <option value="matrices">Matrices</option>
+            </optgroup>
+            <optgroup label="── Other">
+              <option value="logarithms">Logarithms</option>
+              <option value="percentages">Percentages</option>
+              <option value="ratios">Ratios</option>
+              <option value="number-theory">Number Theory</option>
+              <option value="word-problems">Word Problems</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="modeBegin" onclick="setMode('beginner')">Beginner</button>
+          <button class="mode-btn" id="modeAdv" onclick="setMode('advanced')">Advanced</button>
+        </div>
+        <button class="solve-btn" id="solveBtn" onclick="solveProblem()">
+          <span class="solve-icon">⚡</span>
+          <span>Solve</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Examples -->
+    <div class="examples-row">
+      <span class="examples-label">Try:</span>
+      <button class="example-chip" onclick="setExample('2x^2 + 5x - 3 = 0', 'quadratic-equations')">Quadratic</button>
+      <button class="example-chip" onclick="setExample('sin(pi/4) + cos(pi/3)', 'trigonometry')">Trig</button>
+      <button class="example-chip" onclick="setExample('x^3 - 6*x^2 + 11*x - 6', 'polynomial')">Polynomial</button>
+      <button class="example-chip" onclick="setExample('diff(x^3 + 2*x^2 - 5*x + 1)', 'calculus-derivatives')">Derivative</button>
+      <button class="example-chip" onclick="setExample('[[2,1],[5,3]]', 'matrices')">Matrix</button>
+      <button class="example-chip" onclick="setExample('1,2,3,4,5,6,7,8,9,10', 'statistics')">Statistics</button>
+      <button class="example-chip" onclick="setExample('integrate(x^2 + 3*x, 0, 5)', 'calculus-integrals')">Integral</button>
+      <button class="example-chip" onclick="setExample('lim(sin(x)/x, x, 0)', 'limits')">Limit</button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-card" id="loadingCard" style="display:none">
+    <div class="loading-orb"></div>
+    <div class="loading-text">
+      <span id="loadingMsg">Solving your problem...</span>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsSection" style="display:none">
+    <!-- Answer Card -->
+    <div class="answer-card" id="answerCard">
+      <div class="answer-header">
+        <div class="answer-badge">
+          <span class="answer-icon">✅</span>
+          <span>Answer</span>
+        </div>
+        <div class="answer-actions">
+          <button class="action-btn" onclick="copyAnswer()" title="Copy answer">📋 Copy</button>
+          <button class="action-btn" onclick="shareResult()" title="Share">🔗 Share</button>
+          <button class="action-btn" onclick="exportPDF()" title="Export PDF">📄 PDF</button>
+          <button class="action-btn" onclick="exportJSON()" title="Export JSON">⬇️ JSON</button>
+        </div>
+      </div>
+      <div class="answer-type-tag" id="answerTypeTag"></div>
+      <div class="answer-display" id="answerDisplay"></div>
+      <div class="answer-latex" id="answerLatex"></div>
+    </div>
+
+    <!-- Stats Row (for matrix/statistics) -->
+    <div id="statsRow" class="stats-row" style="display:none"></div>
+
+    <!-- Graph -->
+    <div id="graphCard" class="graph-card" style="display:none">
+      <div class="card-header">
+        <span>📈 Graph</span>
+        <button class="icon-btn" onclick="toggleGraph()">⤢</button>
+      </div>
+      <div id="plotDiv" style="height:400px"></div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-card" id="stepsCard">
+      <div class="card-header">
+        <span>🔢 Step-by-Step Solution</span>
+        <button class="toggle-btn" id="stepsToggleBtn" onclick="toggleSteps()">Hide</button>
+      </div>
+      <div id="stepsContainer"></div>
+    </div>
+
+    <!-- Beginner Explanation -->
+    <div class="explain-card" id="explainCard" style="display:none">
+      <div class="card-header"><span>💡 Beginner Explanation</span></div>
+      <div id="explainContent"></div>
+    </div>
+  </div>
+
+  <!-- Error Card -->
+  <div id="errorCard" class="error-card" style="display:none">
+    <span class="error-icon">⚠️</span>
+    <div>
+      <strong>Could not solve</strong>
+      <p id="errorMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HISTORY SECTION ===== -->
+<section id="history" class="section" style="display:none">
+  <div class="section-header">
+    <h2>Solution History</h2>
+    <button class="btn btn-danger" onclick="clearHistory()">🗑️ Clear All</button>
+  </div>
+  <div id="historyList" class="history-list">
+    <div class="empty-state">
+      <div class="empty-icon">📚</div>
+      <p>No solutions yet. Solve something first!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FORMULAS SECTION ===== -->
+<section id="formulas" class="section" style="display:none">
+  <div class="section-header">
+    <h2>Formula Reference</h2>
+    <input class="search-input" placeholder="Search formulas..." oninput="searchFormulas(this.value)">
+  </div>
+  <div id="formulaGrid" class="formula-grid"></div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" class="section" style="display:none">
+  <div class="about-hero">
+    <h2>MathSolver Pro</h2>
+    <p>A production-grade math solver with symbolic computation, step-by-step explanations, and interactive graphs. Built with Python (SymPy) and modern web technologies.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><span class="f-icon">🔢</span><h3>22 Math Types</h3><p>From basic arithmetic to advanced calculus, matrices, and more.</p></div>
+    <div class="feature-card"><span class="f-icon">📊</span><h3>Interactive Graphs</h3><p>Plotly-powered graphs for functions, equations, and data.</p></div>
+    <div class="feature-card"><span class="f-icon">🧠</span><h3>Step-by-Step</h3><p>Detailed steps with explanations for every solution.</p></div>
+    <div class="feature-card"><span class="f-icon">⚡</span><h3>SymPy Powered</h3><p>Symbolic math engine — exact results, not approximations.</p></div>
+    <div class="feature-card"><span class="f-icon">📱</span><h3>Fully Responsive</h3><p>Works beautifully on mobile, tablet, and desktop.</p></div>
+    <div class="feature-card"><span class="f-icon">🌙</span><h3>Dark/Light Mode</h3><p>Easy on the eyes in any lighting condition.</p></div>
+  </div>
+
+  <!-- Contact Section -->
+  <div class="contact-card">
+    <h3>👨‍💻 Developer</h3>
+    <p class="dev-name">Abdullah Tariq</p>
+    <p class="dev-title">Full-Stack Developer & AI Engineer</p>
+    <div class="contact-btns">
+      <a href="https://github.com/AbdullahTariq97" class="contact-btn github" target="_blank">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+      <a href="mailto:abdullahtariq.dev@gmail.com" class="contact-btn email" target="_blank">✉️ Email Me</a>
+      <a href="https://linkedin.com/in/abdullahtariq97" class="contact-btn linkedin" target="_blank">💼 LinkedIn</a>
+      <a href="https://www.fiverr.com/abdullahtariq97" class="contact-btn hire" target="_blank">🚀 Hire Me</a>
+      <a href="https://github.com/sponsors/AbdullahTariq97" class="contact-btn sponsor" target="_blank">💖 Sponsor</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-icon">∑</span> MathSolver Pro
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/AbdullahTariq97" target="_blank">GitHub</a>
+      <a href="mailto:abdullahtariq.dev@gmail.com">Contact</a>
+      <a href="https://www.fiverr.com/abdullahtariq97" target="_blank">Hire Me</a>
+      <a href="https://github.com/sponsors/AbdullahTariq97" target="_blank">Sponsor</a>
+    </div>
+    <div class="footer-copy">Built with ❤️ by Abdullah Tariq · Powered by SymPy & Flask</div>
+  </div>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
